@@ -7,6 +7,7 @@ import { ExpenseFormData } from "../types";
 import { EXPENSE_CATEGORIES } from "../constants/categories";
 import { TextField, SelectBox, Button } from "../vibes";
 import { useExpenseForm } from "../hooks/useExpenseForm";
+import { formatDate } from "../utils/expenseUtils";
 
 interface ExpenseFormProps {
   initialData?: Partial<ExpenseFormData>;
@@ -43,9 +44,10 @@ export function ExpenseForm({
     value: category,
     label: category,
   }));
+  const today = formatDate(new Date());
 
   return (
-    <form onSubmit={handleSubmit} style={formStyle}>
+    <form onSubmit={handleSubmit} style={formStyle} noValidate>
       <TextField
         label="Amount"
         type="number"
@@ -87,6 +89,7 @@ export function ExpenseForm({
         error={errors.date}
         fullWidth
         required
+        max={today} // Today is the max date that can be chosen
       />
 
       <div style={buttonGroupStyle}>
