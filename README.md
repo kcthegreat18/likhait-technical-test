@@ -151,12 +151,32 @@ rails db:create db:migrate db:seed
 rails server  # Starts on port 3000
 ```
 
+```bash
+#on my machine
+cd backend
+bundle update mysql2
+$env:DATABASE_PASSWORD = {my password}
+bundle install
+rails db:create db:migrate db:seed
+rails server  # Starts on port 3000
+```
+
 #### Frontend
 
 ```bash
 cd frontend
 npm install
 npm run dev  # Starts on port 5173
+```
+
+```bash
+#on my machine
+cd frontend
+Remove-Item -Recurse -Force node_modules                 
+Remove-Item -Force package-lock.json
+npm cache clean --force
+npm install
+npm run dev
 ```
 
 ## Running Tests
