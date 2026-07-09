@@ -62,7 +62,7 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
       newErrors.date = "Date is required";
     } else if (formData.date > today) {
       // 3 and 4. Validate future dates and show a helpful inline message.
-      newErrors.date = "Please choose today or an earlier date. A date cannot be earlier than today.";
+      newErrors.date = " A date cannot be earlier than today. Choose another date.";
     }
 
     setErrors(newErrors);
