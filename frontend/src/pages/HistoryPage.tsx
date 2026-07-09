@@ -1,18 +1,21 @@
 import React, { useState, useEffect } from "react";
-import { getExpenses, createExpense } from "../services/api";
-import { Expense, ExpenseFormData } from "../types";
+import { createCategory, fetchCategories, getExpenses, createExpense } from "../services/api";
+import { Category, CategoryFormData, Expense, ExpenseFormData } from "../types";
 import YearNavigation from "../components/YearNavigation";
 import { MonthNavigation } from "../components/MonthNavigation";
 import CategoryBreakdown from "../components/CategoryBreakdown";
 import { CalendarExpenseTable } from "../components/CalendarExpenseTable";
 import { ExpenseForm } from "../components/ExpenseForm";
+import { CategoryForm } from "../components/CategoryForm";
 import { Modal, Button } from "../vibes";
 import { COLORS } from "../constants/colors";
 
 const HistoryPage: React.FC = () => {
+  const [categories, setCategories] = useState<Category[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
 
   // Get year and month from URL params, default to current date if not provided
   const getInitialYearMonth = () => {
@@ -49,6 +52,10 @@ const HistoryPage: React.FC = () => {
     fetchExpenses();
   }, [selectedYear, selectedMonth]);
 
+  useEffect(() => {
+    fetchCategoriesList();
+  },[])
+
   const fetchExpenses = async () => {
     try {
       setLoading(true);
@@ -60,6 +67,19 @@ const HistoryPage: React.FC = () => {
       setLoading(false);
     }
   };
+
+  async function fetchCategoriesList() {
+    try {
+      const data= await fetchCategories()
+      setCategories(data)
+    }
+    catch (error) {
+      console.error("Error fetching categories:", error);
+    }
+    finally{
+      console.log('categories fetching done');
+    }
+  }
 
   const handleYearChange = (year: number) => {
     setSelectedYear(year);
@@ -82,6 +102,17 @@ const HistoryPage: React.FC = () => {
     }
   };
 
+  const handleAddCategory = async (data: CategoryFormData) => {
+    try {
+      await createCategory(data);
+      setIsCategoryModalOpen(false);
+      fetchCategoriesList();
+    } catch (error) {
+      console.error("Error creating category:", error);
+      throw error;
+    }
+  };
+
   // Calculate category breakdown
   const categoryData = expenses.reduce(
     (acc, expense) => {
@@ -96,11 +127,11 @@ const HistoryPage: React.FC = () => {
     {} as Record<string, { category: string; amount: number; count: number }>,
   );
 
-  const categories = Object.values(categoryData).sort(
+  const categoriesList = Object.values(categoryData).sort(
     (a, b) => b.amount - a.amount,
   );
-  const total = categories.reduce((sum, cat) => sum + cat.amount, 0);
-  const totalCount = categories.reduce((sum, cat) => sum + cat.count, 0);
+  const total = categoriesList.reduce((sum, cat) => sum + cat.amount, 0);
+  const totalCount = categoriesList.reduce((sum, cat) => sum + cat.count, 0);
 
   const pageStyle: React.CSSProperties = {
     padding: "48px 64px",
@@ -115,18 +146,19 @@ const HistoryPage: React.FC = () => {
     justifyContent: "space-between",
   };
 
-  const leftHeaderStyle: React.CSSProperties = {
+  const leftHeaderStyle: React.CSSProperties = { /* Expense History + arrows + year */
     display: "flex",
     alignItems: "center",
     gap: "24px",
   };
 
-  const titleStyle: React.CSSProperties = {
+  const titleStyle: React.CSSProperties = { /* Expense History */
     fontSize: "40px",
     fontWeight: 700,
     color: COLORS.secondary.s10,
     margin: 0,
     flexShrink: 0,
+    
   };
 
   const loadingStyle: React.CSSProperties = {
@@ -136,6 +168,12 @@ const HistoryPage: React.FC = () => {
     padding: "48px",
     fontSize: "18px",
     color: COLORS.secondary.s08,
+  };
+
+  const upperRightButtonsStyle: React.CSSProperties = {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
   };
 
   return (
@@ -148,9 +186,14 @@ const HistoryPage: React.FC = () => {
             onYearChange={handleYearChange}
           />
         </div>
-        <Button variant="primary" onClick={() => setIsModalOpen(true)}>
-          Add Expense
-        </Button>
+        <div style={upperRightButtonsStyle}>
+          <Button variant="primary" onClick={() => setIsModalOpen(true)}>
+            Add Expense
+          </Button>
+          <Button variant="primary" onClick={() => setIsCategoryModalOpen(true)}>
+            Add Category
+          </Button>
+        </div>
       </div>
 
       <MonthNavigation
@@ -165,7 +208,7 @@ const HistoryPage: React.FC = () => {
         ) : (
           <>
             <CategoryBreakdown
-              categories={categories}
+              categories={categoriesList}
               total={total}
               totalCount={totalCount}
             />
@@ -173,6 +216,7 @@ const HistoryPage: React.FC = () => {
               <CalendarExpenseTable
                 expenses={expenses}
                 onExpenseUpdated={fetchExpenses}
+                categories={categories}
               />
             </div>
           </>
@@ -185,10 +229,23 @@ const HistoryPage: React.FC = () => {
         title="Add New Expense"
       >
         <ExpenseForm
+         categories={categories}
           onSubmit={handleAddExpense}
           onCancel={() => setIsModalOpen(false)}
         />
       </Modal>
+
+      <Modal
+        isOpen={isCategoryModalOpen}
+        onClose={() => setIsCategoryModalOpen(false)}
+        title="Add New Category"
+      >
+        <CategoryForm
+          onSubmit={handleAddCategory}
+          onCancel={() => setIsCategoryModalOpen(false)}
+        />
+      </Modal>
+
     </div>
   );
 };
