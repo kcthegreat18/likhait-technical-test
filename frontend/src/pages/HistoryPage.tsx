@@ -13,6 +13,7 @@ const HistoryPage: React.FC = () => {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
 
   // Get year and month from URL params, default to current date if not provided
   const getInitialYearMonth = () => {
@@ -115,18 +116,19 @@ const HistoryPage: React.FC = () => {
     justifyContent: "space-between",
   };
 
-  const leftHeaderStyle: React.CSSProperties = {
+  const leftHeaderStyle: React.CSSProperties = { /* Expense History + arrows + year */
     display: "flex",
     alignItems: "center",
     gap: "24px",
   };
 
-  const titleStyle: React.CSSProperties = {
+  const titleStyle: React.CSSProperties = { /* Expense History */
     fontSize: "40px",
     fontWeight: 700,
     color: COLORS.secondary.s10,
     margin: 0,
     flexShrink: 0,
+    
   };
 
   const loadingStyle: React.CSSProperties = {
@@ -136,6 +138,12 @@ const HistoryPage: React.FC = () => {
     padding: "48px",
     fontSize: "18px",
     color: COLORS.secondary.s08,
+  };
+
+  const upperRightButtonsStyle: React.CSSProperties = {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
   };
 
   return (
@@ -148,9 +156,14 @@ const HistoryPage: React.FC = () => {
             onYearChange={handleYearChange}
           />
         </div>
-        <Button variant="primary" onClick={() => setIsModalOpen(true)}>
-          Add Expense
-        </Button>
+        <div style={upperRightButtonsStyle}>
+          <Button variant="primary" onClick={() => setIsModalOpen(true)}>
+            Add Expense
+          </Button>
+          <Button variant="primary" onClick={() => setIsCategoryModalOpen(true)}>
+            Add Category
+          </Button>
+        </div>
       </div>
 
       <MonthNavigation
@@ -189,6 +202,18 @@ const HistoryPage: React.FC = () => {
           onCancel={() => setIsModalOpen(false)}
         />
       </Modal>
+
+      <Modal
+        isOpen={isCategoryModalOpen}
+        onClose={() => setIsCategoryModalOpen(false)}
+        title="Add New Category"
+      >
+        <ExpenseForm
+          onSubmit={handleAddExpense}
+          onCancel={() => setIsCategoryModalOpen(false)}
+        />
+      </Modal>
+
     </div>
   );
 };
